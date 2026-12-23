@@ -12,8 +12,8 @@
     "author": "Luuk Sommers",
     "version": {
         "Major": 2,
-        "Minor": 2,
-        "Patch": 1
+        "Minor": 3,
+        "Patch": 0
     },
     "preview": false,
     "minimumAgentVersion": "1.95.0",
@@ -128,6 +128,19 @@
             "defaultValue": "1",
             "required": false,
             "helpMarkDown": "Number of successfull requests needed"
+        },
+        {
+            "name": "CustomHeaders",
+            "type": "multiLine",
+            "label": "Custom request headers (1 header per line)",
+            "required": false,
+            "defaultValue": "",
+            "properties": {
+                "resizable": "true",
+                "rows": "5",
+                "maxLength": "5000"
+            },
+            "helpMarkDown": "Headers to add to every request, in the format `Name: Value`, for example `X-Azure-FDID: <front-door-id>`. Use secret variables for sensitive values."
         }
     ],
     "instanceNameFormat": "Warmup website",

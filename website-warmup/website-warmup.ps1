@@ -30,7 +30,10 @@ param(
     [uint16]$timeout = 600,
 
     [Parameter()]
-    [uint16]$successCount = 1
+    [uint16]$successCount = 1,
+
+    [Parameter()]
+    [string]$customHeaders = $null
 )
 
 Write-Debug "RootUrl= $rootUrl"
@@ -64,6 +67,7 @@ if ($ignoreSslError)
     [System.Net.ServicePointManager]::CertificatePolicy = New-Object TrustAllCertsPolicy
 }
 # ----------------------------------- AUTH METHODS ---------------------------------
+$Headers = @{}
 switch ($authMethod) {
     "basic" {
         if(-not [string]::IsNullOrEmpty($user)){
@@ -86,9 +90,24 @@ switch ($authMethod) {
             $credential = New-Object System.Management.Automation.PSCredential($user, $secpasswd)
         }
     }
-    Default {
-        $Headers = @{}
+}
+
+# ----------------------------------- CUSTOM HEADERS -------------------------------
+# One "Name: Value" per line. Only names are logged, as values may be sensitive.
+foreach ($line in ($customHeaders -split '[\r\n]')) {
+    if ([string]::IsNullOrWhiteSpace($line)) {
+        continue
     }
+
+    # Split on the first colon only, so values can contain colons
+    $name, $value = $line -split ':', 2
+    $name = $name.Trim()
+    if ([string]::IsNullOrEmpty($name) -or [string]::IsNullOrWhiteSpace($value)) {
+        throw "Invalid custom header, expected the format 'Name: Value' with one header per line."
+    }
+
+    $Headers[$name] = $value.Trim()
+    Write-Host "Using custom header '$name'"
 }
 
 if(-not $suffixes) {
@@ -111,7 +130,7 @@ if(-not $suffixes) {
             try{
                 Write-Host "Invoke-WebRequest $url, try $tryIndex / $retryCount"
                 if ($authMethod -eq "cred") {
-                    Invoke-WebRequest $url -UseBasicParsing -Credential $credential -TimeoutSec $timeout
+                    Invoke-WebRequest $url -UseBasicParsing -Credential $credential -Headers $Headers -TimeoutSec $timeout
                 } else {
                     Invoke-WebRequest $url -UseBasicParsing -Headers $Headers -TimeoutSec $timeout
                 }
